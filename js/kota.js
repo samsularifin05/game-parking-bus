@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { scene, std, basic, add } from './scene.js';
 import { buatManusia, langkah } from './manusia.js';
+import { sedangHujan } from './fitur.js';
 
 const jalanMat = std(0x475569, 0.85);
 const garisMat = basic(0xe2e8f0);
@@ -124,6 +125,11 @@ duduk2.scale.setScalar(0.75);
 langkah(duduk2, 0, 0, true, 1);
 taman.add(duduk2);
 
+const dudukList = [
+  { mesh: duduk1, x0: -1.6, z0: -0.65, rot0: -Math.PI / 2 },
+  { mesh: duduk2, x0: -1.6, z0: 0.85, rot0: Math.PI / 2 },
+];
+
 // Anak-anak & pengunjung taman dengan aktivitas acak (kadang jalan, kadang main bola)
 const bola = add(new THREE.SphereGeometry(0.18, 12, 10), std(0xf97316, 0.4), 1.3, 0.24, 0.2, taman);
 bola.castShadow = true;
@@ -239,7 +245,7 @@ export function updateKota(dt, t) {
     if (p.mode === 'dalam') {
       p.mesh.visible = false;
       if (p.pet) p.pet.visible = false;
-      if (p.sisa <= 0) {
+      if (!sedangHujan && p.sisa <= 0) {
         p.mode = 'jalan';
         p.mesh.visible = true;
         if (p.pet) p.pet.visible = true;
@@ -248,6 +254,17 @@ export function updateKota(dt, t) {
         p.sisa = 6 + Math.random() * 6;
       }
       return;
+    }
+
+    if (sedangHujan && p.mode === 'jalan' && pintuRumah.length) {
+      let terdekat = pintuRumah[0], minJarak = Infinity;
+      for (const r of pintuRumah) {
+        const j = Math.hypot(r.x - p.mesh.position.x, r.z - p.mesh.position.z);
+        if (j < minJarak) { minJarak = j; terdekat = r; }
+      }
+      p.mode = 'masuk';
+      p.targetX = terdekat.x;
+      p.targetZ = terdekat.z;
     }
 
     const dx = p.targetX - p.mesh.position.x;
@@ -317,9 +334,49 @@ export function updateKota(dt, t) {
     r.engsel.rotation.y += (targetRot - r.engsel.rotation.y) * Math.min(1, dt * 7);
   });
 
-  // Aktivitas acak di taman (kadang bermain bola, kadang berjalan santai)
+  // Aktivitas acak di taman (berjalan masuk rumah saat hujan, bermain/jalan saat cerah)
+  const pintuTamanX = 2.0, pintuTamanZ = -3.6;
+  dudukList.forEach((d, idx) => {
+    const tx = sedangHujan ? pintuTamanX : d.x0;
+    const tz = sedangHujan ? pintuTamanZ : d.z0;
+    const dx = tx - d.mesh.position.x;
+    const dz = tz - d.mesh.position.z;
+    const jarak = Math.hypot(dx, dz);
+    if (jarak > 0.2) {
+      d.mesh.visible = true;
+      const step = Math.min(jarak, dt * 1.4);
+      d.mesh.position.x += (dx / jarak) * step;
+      d.mesh.position.z += (dz / jarak) * step;
+      d.mesh.rotation.y = Math.atan2(-dz, dx);
+      langkah(d.mesh, t * 6 + idx, 1);
+    } else if (sedangHujan) {
+      d.mesh.visible = false;
+    } else {
+      d.mesh.visible = true;
+      d.mesh.rotation.y = d.rot0;
+      langkah(d.mesh, 0, 0, true, 1);
+    }
+  });
+
   let adaMainBola = false;
   wargaTaman.forEach((w, i) => {
+    if (sedangHujan) {
+      const dx = pintuTamanX - w.mesh.position.x;
+      const dz = pintuTamanZ - w.mesh.position.z;
+      const jarak = Math.hypot(dx, dz);
+      if (jarak > 0.2) {
+        w.mesh.visible = true;
+        const step = Math.min(jarak, dt * 1.5);
+        w.mesh.position.x += (dx / jarak) * step;
+        w.mesh.position.z += (dz / jarak) * step;
+        w.mesh.rotation.y = Math.atan2(-dz, dx);
+        langkah(w.mesh, t * 6.5 + i, 1);
+      } else {
+        w.mesh.visible = false;
+      }
+      return;
+    }
+    w.mesh.visible = true;
     w.sisa -= dt;
     if (w.sisa <= 0) {
       w.mode = Math.random() < 0.5 ? 'bola' : 'jalan';

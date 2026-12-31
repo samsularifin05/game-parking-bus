@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { scene, std, add } from './scene.js';
 import { S, updatePoin } from './state.js';
+import { pejalan } from './pejalan.js';
 import { showToast } from './ui.js';
 import { playTone } from './audio.js';
 
@@ -20,7 +21,8 @@ const hujan = new THREE.LineSegments(geoHujan, new THREE.LineBasicMaterial({ col
 hujan.visible = false;
 scene.add(hujan);
 
-let sedangHujan = false, timerCuaca = 18;
+export let sedangHujan = false;
+let timerCuaca = 18;
 
 // 2. Misi Mini
 const DAFTAR_MISI = [
@@ -43,13 +45,23 @@ export function catatMisi(tipe) {
   }
 }
 
-// 3. Upgrade Terminal (Kanopi, Lampu Terang, Tanaman & Bangku VIP)
+// 3. Upgrade Terminal (Kanopi Tribun Stadion, Lampu Terang, Tanaman & Bangku VIP)
 const kanopi = new THREE.Group();
 kanopi.visible = false;
 scene.add(kanopi);
-add(new RoundedBoxGeometry(7.2, 0.14, 5.4, 3, 0.06), std(0x38bdf8, 0.35), 0, 2.05, -7.2, kanopi).castShadow = true;
-for (const x of [-3.3, 3.3]) for (const z of [-9.6, -4.8]) {
-  add(new THREE.CylinderGeometry(0.06, 0.07, 2.1, 8), std(0xe2e8f0, 0.5), x, 1.0, z, kanopi).castShadow = true;
+const rangkaMat = std(0xe2e8f0, 0.45);
+// Atap tribun kantilever (miring ke depan, tanpa tiang depan)
+const atapKanopi = add(new RoundedBoxGeometry(7.6, 0.14, 3.2, 3, 0.06), std(0x2563eb, 0.35), 0, 2.55, -8.8, kanopi);
+atapKanopi.rotation.x = -0.18;
+atapKanopi.castShadow = true;
+// List depan atap tribun
+const listDepan = add(new THREE.BoxGeometry(7.65, 0.18, 0.12), std(0xfacc15, 0.4), 0, 2.82, -7.25, kanopi);
+listDepan.castShadow = true;
+// Tiang belakang & rusuk penyangga ala tribun stadion
+for (const x of [-3.3, -1.1, 1.1, 3.3]) {
+  add(new THREE.CylinderGeometry(0.07, 0.09, 2.6, 8), rangkaMat, x, 1.1, -10.25, kanopi).castShadow = true;
+  const rusuk = add(new THREE.BoxGeometry(0.1, 0.1, 3.2), rangkaMat, x, 2.48, -8.8, kanopi);
+  rusuk.rotation.x = -0.18;
 }
 
 const lampuUpg = new THREE.Group();
@@ -97,6 +109,8 @@ for (const [k, u] of Object.entries(UPGRADE_LIST)) {
   if (S.simpan.upgrade[k]) u.grup.visible = true;
 }
 
+export const punyaKanopi = () => kanopi.visible;
+
 export function upgradeTerminal(jenis = 'kanopi') {
   const u = UPGRADE_LIST[jenis];
   if (!u) return;
@@ -125,7 +139,7 @@ export function updateFitur(dt) {
   if (timerCuaca <= 0) {
     sedangHujan = !sedangHujan;
     hujan.visible = sedangHujan;
-    timerCuaca = sedangHujan ? 14 : 22;
+    timerCuaca = sedangHujan ? 32 : 22;
     if (sedangHujan) showToast('Cuaca: Hujan ringan 🌧️');
   }
   S.passengers.forEach((p, i) => {
@@ -133,7 +147,14 @@ export function updateFitur(dt) {
       p.mesh.userData.payung = buatPayung(i);
       p.mesh.add(p.mesh.userData.payung);
     }
-    p.mesh.userData.payung.visible = sedangHujan && !kanopi.visible && p.state === 'waiting' && p.mesh.visible;
+    p.mesh.userData.payung.visible = sedangHujan && !kanopi.visible && (i % 2 === 0) && p.state === 'waiting' && p.mesh.visible;
+  });
+  pejalan.forEach((o, i) => {
+    if (!o.userData.payung) {
+      o.userData.payung = buatPayung(i + 2);
+      o.add(o.userData.payung);
+    }
+    o.userData.payung.visible = sedangHujan && o.visible;
   });
   if (sedangHujan) {
     const arr = geoHujan.attributes.position.array;
