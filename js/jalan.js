@@ -9,8 +9,7 @@ import { slotPositions, slotState, slotLocked } from './parkir.js';
 import { pakaiAset } from './bus.js';
 import { updateBusBadge, isPathBlocked, gapAhead, jarakBaris } from './level.js';
 import { buatHeli, buatMagnet } from './alat.js';
-import { motor } from './motor.js';
-import { bakso } from './bakso.js';
+import { pelintas } from './pelintas.js';
 
 const BATAS_JALAN = -0.35;
 const TEPI = -0.05;
@@ -19,7 +18,8 @@ export function adaDiDepan(o) {
   return S.buses.some(b => {
     const dx = b.mesh.position.x - o.position.x, z = b.mesh.position.z;
     return (b.state === 'driving' || b.state === 'leaving') && z > -1.35 && z < TEPI && dx > 0 && dx < 1.5;
-  }) || [motor, bakso].some(l => l !== o && l.position.x > o.position.x && l.position.x - o.position.x < 1.9);
+  }) || pelintas.some(l => l !== o && l.visible && Math.abs(l.position.z - o.position.z) < 0.3
+    && l.position.x > o.position.x && l.position.x - o.position.x < (o.userData.laju < 1.5 && l.userData.laju < 1.5 ? 1 : 1.6));
 }
 // jarak sebuah titik ke sisa jalur bus lain
 function jarakJalur(t, o) {
@@ -34,7 +34,8 @@ function jarakJalur(t, o) {
 }
 export function bolehJalan(b, arah, langkah) {
   const p = b.mesh.position, nz = p.z + arah.z * langkah;
-  if (arah.z < -0.1 && p.z >= TEPI && nz < TEPI && [motor, bakso].some(o => {
+  if (arah.z < -0.1 && p.z >= TEPI && nz < TEPI && pelintas.some(o => {
+    if (!o.visible) return false;
     const dx = o.position.x - p.x;
     return dx > -2.2 && dx < 1.5;
   })) return false;

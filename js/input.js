@@ -1,3 +1,4 @@
+import { bangunkan } from './penumpang.js';
 import * as THREE from 'three';
 import { S, harga, updatePoin } from './state.js';
 import { level } from './config.js';
@@ -11,8 +12,26 @@ import { loadLevel } from './level.js';
 import { sendBusToSlot } from './jalan.js';
 
 const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
+// area ketuk dibuat lega: cukup dekat dengan orangnya di layar
+function bangunkanDiTitik(x, y) {
+  let dekat = null, jarak = 34;
+  for (const p of S.passengers) {
+    if (p.state !== 'waiting' || !p.mesh.visible || !p.mesh.userData.tidur) continue;
+    for (const tinggi of [0.4, 1.1]) {          // badan dan tanda Zz
+      const v = p.mesh.position.clone().setY(tinggi).project(camera);
+      const j = Math.hypot((v.x + 1) / 2 * innerWidth - x, (1 - v.y) / 2 * (innerHeight - 104) - y);
+      if (j < jarak) { jarak = j; dekat = p; }
+    }
+  }
+  if (!dekat) return false;
+  bangunkan(dekat.mesh);
+  dekat.diingatkan = false;
+  playTone(700, 0.12, 'triangle', 0.09);
+  return true;
+}
 addEventListener('pointerdown', e => {
   if (e.target.closest('.hud-top, .booster, .speed-wrap, .modal-backdrop, #splash-screen') || S.isPaused) return;
+  if (bangunkanDiTitik(e.clientX, e.clientY)) return;
   pointer.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / (innerHeight - 104)) * 2 + 1);
   raycaster.setFromCamera(pointer, camera);
   const lock = raycaster.intersectObjects(lockMeshes.filter(l => l.visible))[0];

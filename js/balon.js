@@ -13,7 +13,7 @@ export function gerakBalon(dt) {
       S.pembicara = null; S.diam = 4; balon.classList.remove('show');
     }
   } else if ((S.diam += dt) > 7) {
-    const calon = S.passengers.filter(p => p.state === 'waiting' && p.mesh.visible);
+    const calon = S.passengers.filter(p => p.state === 'waiting' && p.mesh.visible && !p.mesh.userData.tidur);
     if (!calon.length) return;
     S.pembicara = calon[Math.floor(Math.random() * calon.length)];
     let k;

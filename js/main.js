@@ -5,7 +5,7 @@ import { playTone, suaraGameOver } from './audio.js';
 import { scene, camera, renderer } from './scene.js';
 import { LANE_Z } from './lingkungan.js';
 import { slotState, slotLocked } from './parkir.js';
-import { queuePos, TAMPIL } from './penumpang.js';
+import { queuePos, TAMPIL, animasiPax } from './penumpang.js';
 import { updateLoket } from './loket.js';
 import { busesGroup, paxGroup } from './puzzle.js';
 import { updateBusBadge, loadLevel } from './level.js';
@@ -13,6 +13,7 @@ import { bolehJalan } from './jalan.js';
 import { endGame } from './input.js';
 import { gerakMotor } from './motor.js';
 import { gerakBakso } from './bakso.js';
+import { gerakPejalan } from './pejalan.js';
 import { gerakBalon } from './balon.js';
 
 const clock = new THREE.Clock();
@@ -100,6 +101,7 @@ function animate() {
     const g = grup.get(p.id);
     if (g) g[1] = i; else grup.set(p.id, [i, i]);
   });
+  let jumlahTidur = S.passengers.filter(p => p.state === 'waiting' && p.mesh.userData.tidur).length;
   S.passengers.forEach(p => {
     if (p.state === 'waiting') {
       p.mesh.visible = n < TAMPIL;
@@ -107,13 +109,17 @@ function animate() {
       const [awal, akhir] = grup.get(p.id);
       if (akhir < TAMPIL && Math.floor(awal / 10) === Math.floor(akhir / 10))
         goal.lerp(queuePos((awal + akhir) / 2), 0.22);
-      const walking = p.mesh.position.distanceTo(goal) > 0.04;
-      p.mesh.position.lerp(goal, smooth(8));
-      p.mesh.userData.limbs.forEach(([m, d]) => m.rotation.x = walking ? Math.sin(t * 14 + p.phase) * 0.7 * d : 0);
-      p.mesh.position.y = Math.abs(Math.sin(t * 3 + p.phase)) * 0.04;
+      if (!p.mesh.visible) { p.mesh.position.copy(goal); return; }
+      const dx = goal.x - p.mesh.position.x, dz = goal.z - p.mesh.position.z, jauh = Math.hypot(dx, dz);
+      // melangkah dengan kecepatan wajar, tidak meluncur
+      const gerak = jauh > 0.02 ? Math.min(jauh, Math.max(0.8, jauh * 5) * dt) : 0;
+      if (gerak) { p.mesh.position.x += dx / jauh * gerak; p.mesh.position.z += dz / jauh * gerak; }
+      const tadinya = p.mesh.userData.tidur;
+      animasiPax(p.mesh, dt, { gerak, arah: Math.atan2(-dz, dx), bicara: p === S.pembicara, jumlahTidur });
+      if (!tadinya && p.mesh.userData.tidur) jumlahTidur++;
     } else if (p.state === 'boarding') {
       const bus = p.targetBus;
-      p.mesh.userData.limbs.forEach(([m, d]) => m.rotation.x = Math.sin(t * 18) * 0.9 * d);
+      animasiPax(p.mesh, dt, { gerak: 3 * dt, arah: Math.atan2(p.mesh.position.z - bus.mesh.position.z, bus.mesh.position.x - p.mesh.position.x) });
       p.mesh.position.lerp(bus.mesh.position, smooth(12));
       p.mesh.position.y = Math.abs(Math.sin(t * 15)) * 0.18;
       if (p.mesh.position.distanceTo(bus.mesh.position) < 0.45) {
@@ -141,7 +147,10 @@ function animate() {
     const front = S.passengers.find(p => p.state === 'waiting');
     const room = b => b.collected + S.passengers.filter(p => p.state === 'boarding' && p.targetBus === b).length < b.targetCount;
     const bus = front && slotState.find(b => b && b.state === 'parked' && b.color === front.color && room(b));
-    if (bus) { front.state = 'boarding'; front.targetBus = bus; }
+    // penumpang terdepan yang ketiduran menahan antrean sampai dibangunkan
+    if (bus && front.mesh.userData.tidur) {
+      if (!front.diingatkan) { front.diingatkan = true; showToast('Ketiduran! Ketuk penumpang paling depan.'); }
+    } else if (bus) { front.state = 'boarding'; front.targetBus = bus; }
 
     const open = $('modal-win').classList.contains('open');
     const full = slotState.every((b, i) => slotLocked[i] || b?.state === 'parked');
@@ -162,6 +171,7 @@ function animate() {
   }
   gerakMotor(dt, t);
   gerakBakso(dt, t);
+  gerakPejalan(dt);
   if (S.totalPassengers > 0 && !$('modal-win').classList.contains('open')) gerakBalon(dt);
   else { S.pembicara = null; $('balon').classList.remove('show'); }
   renderer.render(scene, camera);

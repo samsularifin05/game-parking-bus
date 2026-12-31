@@ -8,6 +8,7 @@ import { createBus3D } from './bus.js';
 import { busesGroup, rand, blockedBy, makePuzzle, buildQueue } from './puzzle.js';
 import { motor, matikanSuara } from './motor.js';
 import { bakso } from './bakso.js';
+import { resetPejalan } from './pejalan.js';
 
 export function updateBusBadge(bus) {
   const remain = Math.max(0, bus.targetCount - bus.collected);
@@ -38,7 +39,7 @@ export function loadLevel(idx) {
   updatePoin();
   
   bakso.position.x = -12; S.jedaBakso = 25;
-  matikanSuara(); motor.position.x = -12; S.jedaMotor = 12;
+  matikanSuara(); motor.position.x = -12; S.jedaMotor = 12; resetPejalan();
   S.diam = 0; S.pembicara = null; $('balon').classList.remove('show');
   $('hint').style.display = idx === 0 ? 'block' : 'none';
   S.cell = Math.min(1.75, 6 / cfg.rows, 7.2 / cfg.cols);

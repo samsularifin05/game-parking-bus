@@ -28,6 +28,8 @@ sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 16, bottom: -16 });
 scene.add(sun);
 
+// batas luar layar di jalur motor/bakso, mengikuti lebar browser
+export const tepiLayar = () => { camera.updateMatrixWorld(); return 1 / new THREE.Vector3(1, 0, -0.8).project(camera).x + 1.5; };
 export const std = (color, roughness = 0.6) => new THREE.MeshStandardMaterial({ color, roughness });
 export const basic = color => new THREE.MeshBasicMaterial({ color });
 export function add(geo, mat, x, y, z, parent = scene) {

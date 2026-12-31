@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import { S } from './state.js';
 import { COLORS } from './config.js';
 import { audioCtx } from './audio.js';
-import { scene, std, add, hitam } from './scene.js';
+import { scene, std, add, hitam, tepiLayar } from './scene.js';
+import { bakso } from './bakso.js';
 import { adaDiDepan } from './jalan.js';
+import { pelintas, skala, masukKosong, lajuHalus } from './pelintas.js';
 
 export const motor = new THREE.Group(), rodaMotor = [];
 export const catMotor = std(0xe5383b, 0.3), jaket = std(0x2f9e68, 0.5), helm = std(0xffd21f, 0.25);
@@ -29,8 +31,8 @@ for (const z of [-0.17, 0.17]) {
   bagianMotor(new THREE.CapsuleGeometry(0.065, 0.3, 4, 8), hitam, 0.1, 0.5, z, 0.7);     // kaki
 }
 motor.position.set(-12, 0, -0.8);
-motor.scale.setScalar(1.05);
 scene.add(motor);
+pelintas.push(motor);
 let suara = null;
 function mulaiSuara() {
   const mesin = audioCtx.createOscillator(), getar = audioCtx.createOscillator();
@@ -47,7 +49,7 @@ function mulaiSuara() {
 }
 function aturSuara(x, jeda) {
   if (!suara) return;
-  const dekat = Math.max(0, 1 - Math.abs(x) / 12);       // paling keras saat di tengah
+  const dekat = Math.max(0, 1 - Math.abs(x) / tepiLayar());       // paling keras saat di tengah
   suara.volume.gain.setTargetAtTime(jeda ? 0 : 0.09 * dekat, audioCtx.currentTime, 0.05);
   suara.mesin.frequency.setTargetAtTime(x < 0 ? 95 : 78, audioCtx.currentTime, 0.2);
 }
@@ -57,15 +59,22 @@ export function matikanSuara() {
   suara = null;
 }
 export function gerakMotor(dt, t) {
-  if (S.jedaMotor > 0) { S.jedaMotor -= dt; return; }
+  if (S.jedaMotor > 0) { S.jedaMotor -= dt; motor.visible = false; motor.position.x = -tepiLayar(); motor.userData.laju = 0; return; }
+  if (!motor.visible && !masukKosong(motor, tepiLayar())) return;
+  motor.visible = true;
+  motor.scale.setScalar(0.65 * skala());
   if (!suara && dt > 0) suara = mulaiSuara();
   aturSuara(motor.position.x, dt === 0);
-  if (adaDiDepan(motor)) { motor.position.y = 0; return; }
-  motor.position.x += 4.5 * dt;
-  motor.position.y = Math.abs(Math.sin(t * 18)) * 0.03;
-  rodaMotor.forEach(r => r.rotation.z -= dt * 18);
-  if (motor.position.x > 12) {
-    motor.position.x = -12;
+  // menyalip pejalan kaki dengan bergeser ke tengah jalan
+  const salip = pelintas.some(o => o !== motor && o !== bakso && o.visible && o.position.x - motor.position.x > -1 && o.position.x - motor.position.x < 3);
+  motor.position.z += ((salip ? -1.45 : -0.8) - motor.position.z) * (1 - Math.exp(-6 * dt));
+  const lama = motor.userData.laju || 0;
+  const laju = lajuHalus(motor, adaDiDepan(motor) ? 0 : 4, dt, 8);
+  motor.position.y = Math.sin(t * 9) * 0.008 * Math.min(1, laju);
+  motor.rotation.z = THREE.MathUtils.clamp((laju - lama) * 0.6, -0.08, 0.08);   // angguk saat gas/rem
+  rodaMotor.forEach(r => r.rotation.z -= laju * dt / 0.17);
+  if (motor.position.x > tepiLayar()) {
+    motor.position.x = -tepiLayar();
     S.jedaMotor = 25 + Math.random() * 20;
     matikanSuara();
     catMotor.color.setHex(COLORS[Math.floor(Math.random() * COLORS.length)].hex);

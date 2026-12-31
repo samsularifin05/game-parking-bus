@@ -67,7 +67,7 @@ export function buildQueue(order, mix) {
     const mesh = createPax3D(col, jenis);
     if (jml >= 2 && ke === 0) {
       const tanda = new THREE.Sprite(jml === 2 ? hatiMat : rumahMat);
-      tanda.position.set(0.2, 0.95, 0);
+      tanda.position.set(0.2, 1.05, 0);
       tanda.scale.set(0.4, 0.4, 1);
       mesh.add(tanda);
     }
