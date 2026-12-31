@@ -10,6 +10,10 @@ import { slotState, slotLocked, lockMeshes } from './parkir.js';
 import { makePuzzle, buildQueue } from './puzzle.js';
 import { loadLevel } from './level.js';
 import { sendBusToSlot } from './jalan.js';
+import { bakso } from './bakso.js';
+import { motor } from './motor.js';
+import { hewanPeliharaan } from './kota.js';
+import { catatMisi, upgradeTerminal } from './fitur.js';
 
 const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
 // area ketuk dibuat lega: cukup dekat dengan orangnya di layar
@@ -26,6 +30,10 @@ function bangunkanDiTitik(x, y) {
   if (!dekat) return false;
   bangunkan(dekat.mesh);
   dekat.diingatkan = false;
+  S.simpan.poin += 5;
+  updatePoin();
+  showToast('Bangun! +5 ⭐');
+  catatMisi('bangun');
   playTone(700, 0.12, 'triangle', 0.09);
   return true;
 }
@@ -47,7 +55,33 @@ addEventListener('pointerdown', e => {
   }
   const hit = raycaster.intersectObjects(S.buses.filter(b => b.state === 'board').map(b => b.mesh), true)[0];
   const bus = hit && S.buses.find(b => b.mesh === hit.object.parent);
-  if (bus) sendBusToSlot(bus);
+  if (bus) return sendBusToSlot(bus);
+
+  if (bakso.visible && raycaster.intersectObject(bakso, true).length) {
+    S.simpan.poin += 5;
+    updatePoin();
+    showToast('Jajan Bakso! +5 ⭐');
+    catatMisi('jajan');
+    return [0, 140, 280].forEach(d => setTimeout(() => playTone(380, 0.045, 'square', 0.05), d));
+  }
+  if (motor.visible && raycaster.intersectObject(motor, true).length) {
+    S.simpan.poin += 5;
+    updatePoin();
+    showToast('Tin tin! +5 ⭐');
+    catatMisi('jajan');
+    playTone(520, 0.1, 'sawtooth', 0.06);
+    setTimeout(() => playTone(660, 0.12, 'sawtooth', 0.06), 110);
+    return;
+  }
+  const hitPet = raycaster.intersectObjects(hewanPeliharaan.filter(h => h.visible), true)[0];
+  if (hitPet) {
+    S.simpan.poin += 5;
+    updatePoin();
+    showToast('Guk guk! +5 ⭐');
+    catatMisi('jajan');
+    playTone(620, 0.07, 'triangle', 0.08);
+    setTimeout(() => playTone(780, 0.08, 'triangle', 0.08), 90);
+  }
 });
 
 $('btn-play-splash').onclick = () => {
@@ -76,6 +110,13 @@ $('btn-level-open').onclick = () => {
   $('modal-levels').classList.add('open');
 };
 $('btn-close-levels').onclick = () => $('modal-levels').classList.remove('open');
+$('btn-upgrade').onclick = () => $('modal-upgrade').classList.add('open');
+$('btn-close-upgrade').onclick = () => $('modal-upgrade').classList.remove('open');
+$('upg-kanopi').onclick = () => upgradeTerminal('kanopi');
+$('upg-lampu').onclick = () => upgradeTerminal('lampu');
+$('upg-vip').onclick = () => upgradeTerminal('vip');
+$('upg-gapura').onclick = () => upgradeTerminal('gapura');
+$('upg-bendera').onclick = () => upgradeTerminal('bendera');
 $('btn-next-level').onclick = () => {
   $('modal-win').classList.remove('open');
   loadLevel(S.currentLevelIdx + 1);

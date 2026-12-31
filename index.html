@@ -8,8 +8,9 @@
 </head>
 <body>
 <div id="splash-screen"><div class="splash-wrap">
-  <img src="assets/splash.svg" alt="Splash" onerror="this.style.display='none';const b=document.getElementById('btn-play-splash');b.textContent='▶ MAIN';b.style.background='#059669'">
-  <button id="btn-play-splash" aria-label="Mulai"></button>
+  <img src="assets/splash-bg.jpg" alt="Terminal Bus">
+  <canvas id="splash-3d" aria-label="Terminal Bus - Jemput Penumpang"></canvas>
+  <button id="btn-play-splash" aria-label="Mulai">▶ MAIN SEKARANG</button>
 </div></div>
 <div id="canvas-container"></div>
 <div id="toast"></div>
@@ -27,7 +28,20 @@
   <div class="booster" id="boost-shuffle"><div class="booster-icon">🔄</div><div class="booster-label">Acak</div></div>
   <div class="booster" id="boost-air"><div class="booster-icon">🚁</div><div class="booster-label">Bantuan udara</div></div>
   <div class="booster" id="boost-magnet"><div class="booster-icon">🧲</div><div class="booster-label">Magnet</div></div>
+  <div class="booster" id="btn-upgrade"><div class="booster-icon" style="background:#10b981;border:4px solid #fff;border-radius:16px;display:flex;align-items:center;justify-content:center;box-sizing:border-box"><svg viewBox="0 0 24 24" width="32" height="32" fill="#fff"><path d="M12 3l-7 7h4.5v8h5v-8H19l-7-7zm-6 17h12v2H6v-2z"/></svg></div><div class="booster-label">Upgrade</div></div>
 </div>
+<div class="modal-backdrop" id="modal-upgrade"><div class="modal">
+  <h2>Upgrade Terminal</h2>
+  <p>Gunakan poin untuk memperbagus terminal!</p>
+  <div class="level-grid" style="grid-template-columns:1fr;gap:8px;margin-bottom:12px">
+    <button class="lvl-btn" id="upg-kanopi" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="#0ea5e9"><path d="M12 2a9 9 0 0 0-9 9h8v8a2 2 0 0 1-4 0h-2a4 4 0 0 0 8 0v-8h8a9 9 0 0 0-9-9z"/></svg>Kanopi Ruang Tunggu (⭐100)</button>
+    <button class="lvl-btn" id="upg-lampu" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="#eab308"><path d="M9 21h6v-1H9v1zm3-19a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2z"/></svg>Lampu Terminal Terang (⭐150)</button>
+    <button class="lvl-btn" id="upg-vip" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="#16a34a"><path d="M12 2C9 2 7 4.5 7 7c0 1.8.9 3.3 2.2 4.2-.2.5-.2 1-.2 1.8h6c0-.8 0-1.3-.2-1.8C16.1 10.3 17 8.8 17 7c0-2.5-2-5-5-5zm-4 13l1 6h6l1-6H8z"/></svg>Tanaman &amp; Bangku VIP (⭐200)</button>
+    <button class="lvl-btn" id="upg-gapura" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="#ef4444"><path d="M3 5v16h3V10h12v11h3V5H3zm2 2h14v2H5V7z"/></svg>Gapura Papan Terminal (⭐250)</button>
+    <button class="lvl-btn" id="upg-bendera" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="#3b82f6"><path d="M5 3v18h2v-7h12l-2-4 2-4H7V3H5z"/></svg>Bendera &amp; Dekorasi (⭐300)</button>
+  </div>
+  <button class="btn-secondary" id="btn-close-upgrade">Tutup</button>
+</div></div>
 <div class="modal-backdrop" id="modal-levels"><div class="modal">
   <h2>Pilih Level</h2><p>Keluarkan bus mengikuti jalur panah di atapnya!</p>
   <div class="level-grid" id="level-grid"></div>

@@ -4,21 +4,33 @@ import { camera } from './scene.js';
 
 const UCAPAN = ['Busnya mana, nih?', 'Kakiku pegal…', 'Ayo dong, Pak Sopir!', 'Aku bisa telat!', 'Panas banget…',
   'Bunda, masih lama?', 'Tadi katanya 5 menit…', 'Lapar, nih.', 'Giliran kita kapan?', 'Ngantuk…', 'Semangat, pasti bisa!'];
+const UCAPAN_BANGUN = [
+  'Woi bangun!! Jangan tidur di antrean!',
+  'Heh, bangun! Ini bukan tempat tidur!',
+  'Bangun woi, nanti ketinggalan bus!',
+  'Ck, malah molor! Cepetan bangun!',
+  'Woi, bangun! Antrean jalan nih!',
+];
 let ucapanLama = -1;
 export function gerakBalon(dt) {
   const balon = $('balon');
+  const adaTidur = S.passengers.some(p => p.state === 'waiting' && p.mesh.visible && p.mesh.userData.tidur);
   if (S.pembicara) {
     S.lamaBalon -= dt;
     if (S.lamaBalon <= 0 || S.pembicara.state !== 'waiting' || !S.pembicara.mesh.visible) {
       S.pembicara = null; S.diam = 4; balon.classList.remove('show');
     }
-  } else if ((S.diam += dt) > 7) {
+  } else if ((S.diam += dt) > (adaTidur ? 4 : 7)) {
     const calon = S.passengers.filter(p => p.state === 'waiting' && p.mesh.visible && !p.mesh.userData.tidur);
     if (!calon.length) return;
     S.pembicara = calon[Math.floor(Math.random() * calon.length)];
-    let k;
-    do { k = Math.floor(Math.random() * UCAPAN.length); } while (k === ucapanLama);
-    balon.textContent = UCAPAN[ucapanLama = k];
+    if (adaTidur) {
+      balon.textContent = UCAPAN_BANGUN[Math.floor(Math.random() * UCAPAN_BANGUN.length)];
+    } else {
+      let k;
+      do { k = Math.floor(Math.random() * UCAPAN.length); } while (k === ucapanLama);
+      balon.textContent = UCAPAN[ucapanLama = k];
+    }
     balon.classList.add('show');
     S.lamaBalon = 3;
   }

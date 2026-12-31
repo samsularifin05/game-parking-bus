@@ -14,10 +14,13 @@ import { endGame } from './input.js';
 import { gerakMotor } from './motor.js';
 import { gerakBakso } from './bakso.js';
 import { gerakPejalan } from './pejalan.js';
+import { updateKota } from './kota.js';
 import { gerakBalon } from './balon.js';
+import { updateFitur, catatMisi } from './fitur.js';
+import './splash3d.js';
 
 const clock = new THREE.Clock();
-let boardTimer = 0;
+let boardTimer = 0, combo = 0, comboTimer = 0;
 
 function animate() {
   requestAnimationFrame(animate);
@@ -134,6 +137,15 @@ function animate() {
           bus.tiket = ++S.nomorTiket;
           bus.age = 0;
           playTone(220, 0.35, 'triangle', 0.07);
+          combo = comboTimer > 0 ? combo + 1 : 1;
+          comboTimer = 7;
+          if (combo >= 2) {
+            const bonus = combo * 5;
+            S.simpan.poin += bonus;
+            updatePoin();
+            showToast(`Combo x${combo}! +${bonus} ⭐`);
+            catatMisi('combo');
+          }
         }
       }
     }
@@ -171,7 +183,10 @@ function animate() {
   }
   gerakMotor(dt, t);
   gerakBakso(dt, t);
+  if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) combo = 0; }
   gerakPejalan(dt);
+  updateKota(dt, t);
+  updateFitur(dt);
   if (S.totalPassengers > 0 && !$('modal-win').classList.contains('open')) gerakBalon(dt);
   else { S.pembicara = null; $('balon').classList.remove('show'); }
   renderer.render(scene, camera);

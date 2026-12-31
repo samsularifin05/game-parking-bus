@@ -6,6 +6,7 @@ import { textTex } from './tekstur.js';
 import { buatManusia, langkah } from './manusia.js';
 import { pelintas, skala, masukKosong, lajuHalus } from './pelintas.js';
 import { adaDiDepan } from './jalan.js';
+import { lampuHijau } from './kota.js';
 
 export const bakso = new THREE.Group(), rodaBakso = [];
 const kayu = std(0x2f8f5b, 0.6), krem = std(0xfff1cf, 0.6), panci = std(0xc9d1de, 0.2);
@@ -49,7 +50,8 @@ export function gerakBakso(dt, t) {
   bakso.visible = true;
   bakso.scale.setScalar(0.62 * skala());
   const p = bakso.position;
-  const laju = lajuHalus(bakso, adaDiDepan(bakso) ? 0 : 1.4, dt, 8);
+  const berhentiLampu = lampuHijau && ((p.x > -12.3 && p.x < -11.1) || (p.x > 8.7 && p.x < 9.9));
+  const laju = lajuHalus(bakso, (adaDiDepan(bakso) || berhentiLampu) ? 0 : 1.4, dt, 8);
   jarak += laju * dt;
   rodaBakso.forEach(r => r.rotation.z -= laju * dt / 0.15);
   langkah(abang, jarak * 8 / skala(), Math.min(1, laju / 1.4), false);
@@ -58,10 +60,9 @@ export function gerakBakso(dt, t) {
     u.position.set(0.1 - k * 0.2, 1.05 + k * 0.6, 0);
     u.material.opacity = 0.6 * (1 - k);
   });
-  if (p.x > -6 && p.x < 6 && (ting -= dt) <= 0) {   // bunyi mangkuk "ting-ting"
-    ting = 1.4;
-    playTone(1500, 0.09, 'triangle', 0.05);
-    setTimeout(() => playTone(1500, 0.12, 'triangle', 0.05), 160);
+  if (p.x > -6 && p.x < 6 && (ting -= dt) <= 0) {   // bunyi kayu "tok-tok-tok"
+    ting = 1.5;
+    [0, 140, 280].forEach(d => setTimeout(() => playTone(380, 0.045, 'square', 0.05), d));
   }
   if (p.x > tepiLayar()) { p.x = -tepiLayar(); S.jedaBakso = 40 + Math.random() * 20; }
 }

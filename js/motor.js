@@ -5,6 +5,7 @@ import { audioCtx } from './audio.js';
 import { scene, std, add, hitam, tepiLayar } from './scene.js';
 import { bakso } from './bakso.js';
 import { adaDiDepan } from './jalan.js';
+import { lampuHijau } from './kota.js';
 import { pelintas, skala, masukKosong, lajuHalus } from './pelintas.js';
 
 export const motor = new THREE.Group(), rodaMotor = [];
@@ -62,14 +63,15 @@ export function gerakMotor(dt, t) {
   if (S.jedaMotor > 0) { S.jedaMotor -= dt; motor.visible = false; motor.position.x = -tepiLayar(); motor.userData.laju = 0; return; }
   if (!motor.visible && !masukKosong(motor, tepiLayar())) return;
   motor.visible = true;
-  motor.scale.setScalar(0.65 * skala());
+  motor.scale.setScalar(0.82 * skala());
   if (!suara && dt > 0) suara = mulaiSuara();
   aturSuara(motor.position.x, dt === 0);
   // menyalip pejalan kaki dengan bergeser ke tengah jalan
   const salip = pelintas.some(o => o !== motor && o !== bakso && o.visible && o.position.x - motor.position.x > -1 && o.position.x - motor.position.x < 3);
   motor.position.z += ((salip ? -1.45 : -0.8) - motor.position.z) * (1 - Math.exp(-6 * dt));
   const lama = motor.userData.laju || 0;
-  const laju = lajuHalus(motor, adaDiDepan(motor) ? 0 : 4, dt, 8);
+  const berhentiLampu = lampuHijau && ((motor.position.x > -12.3 && motor.position.x < -11.1) || (motor.position.x > 8.7 && motor.position.x < 9.9));
+  const laju = lajuHalus(motor, (adaDiDepan(motor) || berhentiLampu) ? 0 : 4, dt, 8);
   motor.position.y = Math.sin(t * 9) * 0.008 * Math.min(1, laju);
   motor.rotation.z = THREE.MathUtils.clamp((laju - lama) * 0.6, -0.08, 0.08);   // angguk saat gas/rem
   rodaMotor.forEach(r => r.rotation.z -= laju * dt / 0.17);
