@@ -67,8 +67,8 @@ export function gerakMotor(dt, t) {
   if (!suara && dt > 0) suara = mulaiSuara();
   aturSuara(motor.position.x, dt === 0);
   // menyalip pejalan kaki dengan bergeser ke tengah jalan
-  const salip = pelintas.some(o => o !== motor && o !== bakso && o.visible && o.position.x - motor.position.x > -1 && o.position.x - motor.position.x < 3);
-  motor.position.z += ((salip ? -1.45 : -0.8) - motor.position.z) * (1 - Math.exp(-6 * dt));
+  const salip = pelintas.some(o => o !== motor && o.visible && o.position.x - motor.position.x > -1 && o.position.x - motor.position.x < 4.5);
+  motor.position.z += ((salip ? -1.45 : -0.8) - motor.position.z) * (1 - Math.exp(-10 * dt));
   const lama = motor.userData.laju || 0;
   const berhentiLampu = lampuHijau && ((motor.position.x > -12.3 && motor.position.x < -11.1) || (motor.position.x > 8.7 && motor.position.x < 9.9));
   const laju = lajuHalus(motor, (adaDiDepan(motor) || berhentiLampu) ? 0 : 4, dt, 8);

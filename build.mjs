@@ -33,8 +33,9 @@ const obfuscated = JavaScriptObfuscator.obfuscate(bundledCode, {
 
 fs.writeFileSync(path.join(DIST, 'bundle.min.js'), obfuscated);
 
-// 3. Salin CSS, assets, dan sesuaikan index.html
+// 3. Salin CSS, assets, sw.js, dan sesuaikan index.html
 fs.copyFileSync(path.join(SRC, 'style.css'), path.join(DIST, 'style.css'));
+fs.copyFileSync(path.join(SRC, 'sw.js'), path.join(DIST, 'sw.js'));
 fs.cpSync(path.join(SRC, 'assets'), path.join(DIST, 'assets'), { recursive: true });
 
 const html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')

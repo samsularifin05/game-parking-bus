@@ -84,7 +84,12 @@ addEventListener('pointerdown', e => {
   }
 });
 
+if (localStorage.getItem('sudahSplash')) {
+  $('splash-screen').classList.add('hidden');
+  S.isPaused = false;
+}
 $('btn-play-splash').onclick = () => {
+  localStorage.setItem('sudahSplash', '1');
   playTone(480, 0.14, 'triangle', 0.1);
   $('splash-screen').classList.add('hidden');
   S.isPaused = false;

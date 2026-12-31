@@ -22,7 +22,7 @@ const papan = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTex('TIKET', 
 papan.position.set(LOKET.x, 1.7, -7.05);
 papan.scale.set(1.3, 1.3, 1);
 const sisa = new THREE.Sprite(new THREE.SpriteMaterial());
-sisa.position.set(0.7, 0.7, -6.9);
+sisa.position.set(0.25, 1.35, -6.9);
 sisa.scale.set(1.1, 1.1, 1);
 scene.add(papan, sisa);
 let sisaLama = -1;
@@ -32,6 +32,6 @@ export function updateLoket(menunggu) {
   sisaLama = n;
   sisa.visible = n > 0;
   sisa.material.map?.dispose();
-  sisa.material.map = textTex('+' + n, 46, '#26314a');
+  sisa.material.map = textTex('+' + n, 34, '#26314a');
   sisa.material.needsUpdate = true;
 }

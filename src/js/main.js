@@ -8,7 +8,7 @@ import { slotState, slotLocked } from './parkir.js';
 import { queuePos, TAMPIL, animasiPax } from './penumpang.js';
 import { updateLoket } from './loket.js';
 import { busesGroup, paxGroup } from './puzzle.js';
-import { updateBusBadge, loadLevel } from './level.js';
+import { updateBusBadge, loadLevel, isPathBlocked } from './level.js';
 import { bolehJalan } from './jalan.js';
 import { endGame } from './input.js';
 import { gerakMotor } from './motor.js';
@@ -20,7 +20,7 @@ import { updateFitur, catatMisi } from './fitur.js';
 import './splash3d.js';
 
 const clock = new THREE.Clock();
-let boardTimer = 0, combo = 0, comboTimer = 0;
+let boardTimer = 0, combo = 0, comboTimer = 0, idleHint = 0;
 
 function animate() {
   requestAnimationFrame(animate);
@@ -185,6 +185,19 @@ function animate() {
   }
   gerakMotor(dt, t);
   gerakBakso(dt, t);
+  // Jika pemain diam > 8 detik, goyangkan 1 bus yang jalannya kosong sebagai saran
+  const adaDriving = S.buses.some(b => b.state === 'driving' || b.state === 'flying');
+  idleHint = adaDriving ? 0 : idleHint + dt;
+  const frontColor = S.passengers.find(p => p.state === 'waiting')?.color;
+  const saranBus = idleHint > 8
+    ? (S.buses.find(b => b.state === 'board' && !isPathBlocked(b) && b.color === frontColor)
+      || S.buses.find(b => b.state === 'board' && !isPathBlocked(b)))
+    : null;
+  S.buses.forEach(b => {
+    if (b === saranBus) b.mesh.rotation.z = Math.sin(t * 14) * 0.08;
+    else if (b.state === 'board' && !b.bump) b.mesh.rotation.z = 0;
+  });
+
   if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) combo = 0; }
   gerakPejalan(dt);
   updateKota(dt, t);
