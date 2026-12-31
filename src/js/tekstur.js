@@ -3,12 +3,14 @@ import { asetTex } from './aset.js';
 
 export function canvasTex(draw) {
   const cv = document.createElement('canvas');
-  cv.width = cv.height = 128;
+  cv.width = cv.height = 256;
   const ctx = cv.getContext('2d');
+  ctx.scale(2, 2);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   draw(ctx);
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
   return t;
 }
 export const textTex = (text, size, bg) => canvasTex(ctx => {

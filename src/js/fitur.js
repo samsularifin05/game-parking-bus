@@ -125,11 +125,15 @@ export function upgradeTerminal(jenis = 'kanopi') {
 }
 
 const WARNA_PAYUNG = [0xef4444, 0x3b82f6, 0xf59e0b, 0xec4899, 0x10b981, 0x8b5cf6];
+const payungConeGeo = new THREE.ConeGeometry(0.46, 0.22, 10);
+const payungHandleGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.65, 6);
+const payungMats = WARNA_PAYUNG.map(c => std(c, 0.5));
+const payungHandleMat = std(0x334155, 0.6);
 function buatPayung(i) {
   const g = new THREE.Group();
   g.position.set(0, 1.55, 0);
-  add(new THREE.ConeGeometry(0.46, 0.22, 10), std(WARNA_PAYUNG[i % WARNA_PAYUNG.length], 0.5), 0, 0.12, 0, g).castShadow = true;
-  add(new THREE.CylinderGeometry(0.02, 0.02, 0.65, 6), std(0x334155, 0.6), 0, -0.22, 0, g);
+  add(payungConeGeo, payungMats[i % payungMats.length], 0, 0.12, 0, g).castShadow = true;
+  add(payungHandleGeo, payungHandleMat, 0, -0.22, 0, g);
   return g;
 }
 
