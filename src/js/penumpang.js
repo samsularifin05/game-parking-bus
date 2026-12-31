@@ -6,7 +6,7 @@ import { buatManusia, langkah, ekspresi } from './manusia.js';
 
 const bajuMat = new Map(COLORS.map(c => [c.name, std(c.hex, 0.5)]));
 const zzzMat = new THREE.SpriteMaterial({ map: textTex('Zz', 56, '#5b6bd6'), depthTest: false });
-const MAKS_TIDUR = 2;          // paling banyak yang ketiduran bersamaan
+const MAKS_TIDUR = 1;          // paling banyak yang ketiduran bersamaan
 const HADAP = -Math.PI / 2;   // menghadap kamera
 const acak = (a, b) => a + Math.random() * (b - a);
 
@@ -22,7 +22,7 @@ export function createPax3D(col, jenis) {
   zzz.scale.set(0.6, 0.6, 1);
   zzz.visible = false;
   g.add(condong, zzz);
-  g.userData = { orang, zzz, fase: acak(0, 6), diam: 0, lelah: acak(6, 30), duduk: 0, gaya: 'biasa', sisaGaya: acak(1, 6), jarak: 0, tidur: false, batasTidur: acak(18, 40), kaget: 0 };
+  g.userData = { orang, zzz, fase: acak(0, 6), diam: 0, lelah: acak(6, 30), duduk: 0, gaya: 'biasa', sisaGaya: acak(1, 6), jarak: 0, tidur: false, batasTidur: acak(45, 85), kaget: 0 };
   return g;
 }
 
@@ -30,7 +30,7 @@ const GAYA = ['biasa', 'biasa', 'senang', 'lambai', 'tengok', 'lompat', 'kesal',
 
 // dipanggil saat pemain mengetuk penumpang yang ketiduran
 export function bangunkan(g) {
-  Object.assign(g.userData, { tidur: false, diam: 0, kaget: 1.2, batasTidur: acak(30, 55) });
+  Object.assign(g.userData, { tidur: false, diam: 0, kaget: 1.2, batasTidur: acak(55, 95) });
   g.userData.zzz.visible = false;
 }
 

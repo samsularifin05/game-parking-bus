@@ -92,6 +92,12 @@ $('btn-play-splash').onclick = () => {
 $('btn-pause').onclick = () => {
   S.isPaused = !S.isPaused;
   $('btn-pause').innerHTML = icon(S.isPaused ? 'play' : 'pause');
+  showToast(S.isPaused ? 'Game dijeda ⏸️' : 'Game dilanjutkan ▶️');
+};
+$('btn-menu').onclick = () => {
+  $('m-pax').textContent = $('passenger-count').textContent;
+  $('m-seat').textContent = $('seat-count').textContent;
+  $('menu-panel').classList.toggle('open');
 };
 $('btn-speed').onclick = e => {
   S.gameSpeed = S.gameSpeed === 1 ? 2 : 1;

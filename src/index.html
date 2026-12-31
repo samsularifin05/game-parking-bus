@@ -20,11 +20,22 @@
 <div class="hud-top">
   <div style="display:flex;gap:8px;align-items:center">
     <button class="btn-circle" id="btn-pause">❚❚</button>
-    <div class="pill"><span>👥</span><span id="passenger-count">0</span><span>&nbsp;=&nbsp;💺</span><span id="seat-count">0</span></div>
+    <div class="pill" id="pill-pax"><span>👥</span><span id="passenger-count">0</span><span>&nbsp;=&nbsp;💺</span><span id="seat-count">0</span></div>
   </div>
-  <button class="btn-level" id="btn-level-open">Level 1</button>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="btn-level" id="btn-level-open">Level 1</button>
+    <button class="btn-circle" id="btn-menu" aria-label="Menu" style="background:linear-gradient(180deg,#60a5fa,#2563eb);border:3px solid #fff;border-radius:14px;width:44px;height:44px;color:#fff;font-size:20px;box-shadow:0 4px 10px rgba(15,23,42,.2)">☰</button>
+  </div>
 </div>
-<div class="speed-wrap"><button class="btn-speed" id="btn-speed">×1</button> <button class="btn-speed" id="btn-ulang" aria-label="Ulangi level">↻</button><div class="pill" id="poin" style="margin-top:8px;font-size:13px"></div><div class="pill" id="jam-game" style="margin-top:6px;font-size:12px">🌅 08:00 • Pagi</div></div>
+<div id="menu-panel" class="menu-panel">
+  <div class="pill mobile-only" style="font-size:13px"><span>👥</span><span id="m-pax">0</span><span>&nbsp;=&nbsp;💺</span><span id="m-seat">0</span></div>
+  <div class="pill" id="poin" style="font-size:13px"></div>
+  <div class="pill" id="jam-game" style="font-size:12px">🌅 08:00 • Pagi</div>
+  <div style="display:flex;gap:8px;justify-content:center">
+    <button class="btn-speed" id="btn-speed">×1</button>
+    <button class="btn-speed" id="btn-ulang" aria-label="Ulangi level">↻</button>
+  </div>
+</div>
 <div class="hud-bottom">
   <div class="booster" id="boost-shuffle"><div class="booster-icon">🔄</div><div class="booster-label">Acak</div></div>
   <div class="booster" id="boost-air"><div class="booster-icon">🚁</div><div class="booster-label">Bantuan udara</div></div>
