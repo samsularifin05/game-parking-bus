@@ -105,8 +105,10 @@ function animate() {
     if (g) g[1] = i; else grup.set(p.id, [i, i]);
   });
   let jumlahTidur = S.passengers.filter(p => p.state === 'waiting' && p.mesh.userData.tidur).length;
+  let terhalangTidur = false;
   S.passengers.forEach(p => {
     if (p.state === 'waiting') {
+      if (p.mesh.userData.tidur) terhalangTidur = true;
       p.mesh.visible = n < TAMPIL;
       const goal = queuePos(n++);
       const [awal, akhir] = grup.get(p.id);
@@ -114,8 +116,8 @@ function animate() {
         goal.lerp(queuePos((awal + akhir) / 2), 0.22);
       if (!p.mesh.visible) { p.mesh.position.copy(goal); return; }
       const dx = goal.x - p.mesh.position.x, dz = goal.z - p.mesh.position.z, jauh = Math.hypot(dx, dz);
-      // melangkah dengan kecepatan wajar, tidak meluncur
-      const gerak = jauh > 0.02 ? Math.min(jauh, Math.max(0.8, jauh * 5) * dt) : 0;
+      // melangkah dengan kecepatan wajar, tertahan jika ada yang tidur di depan
+      const gerak = (!terhalangTidur && jauh > 0.02) ? Math.min(jauh, Math.max(0.8, jauh * 5) * dt) : 0;
       if (gerak) { p.mesh.position.x += dx / jauh * gerak; p.mesh.position.z += dz / jauh * gerak; }
       const tadinya = p.mesh.userData.tidur;
       animasiPax(p.mesh, dt, { gerak, arah: Math.atan2(-dz, dx), bicara: p === S.pembicara, jumlahTidur });

@@ -10,7 +10,7 @@ import { slotState, slotLocked, lockMeshes } from './parkir.js';
 import { makePuzzle, buildQueue } from './puzzle.js';
 import { loadLevel } from './level.js';
 import { sendBusToSlot } from './jalan.js';
-import { bakso } from './bakso.js';
+import { bakso, bunyiBakso } from './bakso.js';
 import { motor } from './motor.js';
 import { hewanPeliharaan } from './kota.js';
 import { catatMisi, upgradeTerminal } from './fitur.js';
@@ -62,7 +62,7 @@ addEventListener('pointerdown', e => {
     updatePoin();
     showToast('Jajan Bakso! +5 ⭐');
     catatMisi('jajan');
-    return [0, 140, 280].forEach(d => setTimeout(() => playTone(380, 0.045, 'square', 0.05), d));
+    return bunyiBakso();
   }
   if (motor.visible && raycaster.intersectObject(motor, true).length) {
     S.simpan.poin += 5;

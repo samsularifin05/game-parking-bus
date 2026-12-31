@@ -44,6 +44,12 @@ bakso.position.set(-12, 0, -0.8);
 scene.add(bakso);
 pelintas.push(bakso);
 let ting = 0, jarak = 0;
+export function bunyiBakso() {
+  [0, 130, 260].forEach(d => setTimeout(() => {
+    playTone(2350, 0.07, 'sine', 0.06);
+    playTone(3520, 0.04, 'sine', 0.025);
+  }, d));
+}
 export function gerakBakso(dt, t) {
   if (S.jedaBakso > 0) { S.jedaBakso -= dt; bakso.visible = false; bakso.position.x = -tepiLayar(); bakso.userData.laju = 0; return; }
   if (!dt || (!bakso.visible && !masukKosong(bakso, tepiLayar()))) return;
@@ -60,9 +66,9 @@ export function gerakBakso(dt, t) {
     u.position.set(0.1 - k * 0.2, 1.05 + k * 0.6, 0);
     u.material.opacity = 0.6 * (1 - k);
   });
-  if (p.x > -6 && p.x < 6 && (ting -= dt) <= 0) {   // bunyi kayu "tok-tok-tok"
-    ting = 1.5;
-    [0, 140, 280].forEach(d => setTimeout(() => playTone(380, 0.045, 'square', 0.05), d));
+  if (p.x > -6 && p.x < 6 && (ting -= dt) <= 0) {   // bunyi mangkok "ting-ting-ting"
+    ting = 1.6;
+    bunyiBakso();
   }
   if (p.x > tepiLayar()) { p.x = -tepiLayar(); S.jedaBakso = 40 + Math.random() * 20; }
 }

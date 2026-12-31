@@ -44,7 +44,7 @@ export function bolehJalan(b, arah, langkah) {
   return !S.buses.some(o => {
     if (o === b || o.tiket > b.tiket || (o.state !== 'driving' && o.state !== 'leaving')) return false;
     const d = jarakJalur(nanti, o);
-    return d < 1.3 && d < jarakJalur(kini, o) - 0.001;
+    return d < 1.75 && d < jarakJalur(kini, o) - 0.001;
   });
 }
 

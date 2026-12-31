@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "dev": "npx serve src",
     "build": "node build.mjs"
   },
   "devDependencies": {

@@ -130,7 +130,14 @@ const dudukList = [
   { mesh: duduk2, x0: -1.6, z0: 0.85, rot0: Math.PI / 2 },
 ];
 
-// Anak-anak & pengunjung taman dengan aktivitas acak (kadang jalan, kadang main bola)
+// Jungkat-jungkit di taman
+const jungkat = new THREE.Group();
+jungkat.position.set(-0.65, 0.25, 0.1);
+taman.add(jungkat);
+add(new THREE.CylinderGeometry(0.1, 0.14, 0.24, 8), std(0x475569, 0.7), -0.65, 0.12, 0.1, taman);
+add(new THREE.BoxGeometry(1.3, 0.08, 0.26), std(0xef4444, 0.5), 0, 0, 0, jungkat).castShadow = true;
+
+// Anak-anak & pengunjung taman dengan aktivitas acak (main bola, jalan, senam, lari-lari)
 const bola = add(new THREE.SphereGeometry(0.18, 12, 10), std(0xf97316, 0.4), 1.3, 0.24, 0.2, taman);
 bola.castShadow = true;
 
@@ -280,16 +287,17 @@ export function updateKota(dt, t) {
       p.mesh.position.x += (dx / jarak) * step;
       p.mesh.position.z += (dz / jarak) * step;
       const diJalanUtama = Math.abs(p.mesh.position.z + 2.5) < 1.85;
-      p.mesh.position.y = diJalanUtama ? -0.06 : -0.34;
+      const diAreaTunggu = p.mesh.position.z < -3.8 && Math.abs(p.mesh.position.x) < 4.2;
+      p.mesh.position.y = (diJalanUtama || diAreaTunggu) ? -0.03 : -0.34;
       p.mesh.rotation.y = Math.atan2(-dz, dx);
       langkah(p.mesh, t * 5.8 + idx, 1);
       if (p.pet) {
         const px = p.mesh.position.x - (dx / jarak) * 0.55;
         const pz = p.mesh.position.z - (dz / jarak) * 0.55;
-        const petDiUtama = Math.abs(pz + 2.5) < 1.85;
+        const petTinggi = Math.abs(pz + 2.5) < 1.85 || (pz < -3.8 && Math.abs(px) < 4.2);
         p.pet.position.x += (px - p.pet.position.x) * Math.min(1, dt * 6);
         p.pet.position.z += (pz - p.pet.position.z) * Math.min(1, dt * 6);
-        p.pet.position.y = (petDiUtama ? -0.07 : -0.36) + Math.abs(Math.sin(t * 10 + idx)) * 0.035;
+        p.pet.position.y = (petTinggi ? -0.04 : -0.36) + Math.abs(Math.sin(t * 10 + idx)) * 0.035;
         p.pet.rotation.y = p.mesh.rotation.y;
         const ayun = Math.sin(t * 12 + idx) * 0.55;
         const { kaki, ekor } = p.pet.userData;
@@ -379,7 +387,8 @@ export function updateKota(dt, t) {
     w.mesh.visible = true;
     w.sisa -= dt;
     if (w.sisa <= 0) {
-      w.mode = Math.random() < 0.5 ? 'bola' : 'jalan';
+      const opsi = ['bola', 'jalan', 'senam', 'kejar'];
+      w.mode = opsi[Math.floor(Math.random() * opsi.length)];
       w.sisa = 3.5 + Math.random() * 4.5;
       if (w.mode === 'jalan') {
         w.targetX = -0.4 + Math.random() * 2.8;
@@ -391,9 +400,22 @@ export function updateKota(dt, t) {
       w.sudut += dt * (1.5 + i * 0.15);
       w.mesh.position.x = 1.3 + Math.cos(w.sudut) * 0.75;
       w.mesh.position.z = 0.2 + Math.sin(w.sudut) * 0.55;
+      w.mesh.position.y = 0.08;
       w.mesh.rotation.y = -w.sudut - Math.PI / 2;
       langkah(w.mesh, t * 7, 1);
+    } else if (w.mode === 'senam') {
+      w.mesh.position.y = 0.08 + Math.abs(Math.sin(t * 5 + i)) * 0.18;
+      w.mesh.rotation.y = -Math.PI / 2;
+      langkah(w.mesh, t * 10, 0.8);
+    } else if (w.mode === 'kejar') {
+      w.sudut += dt * 1.8;
+      const nx = 0.5 + Math.cos(w.sudut) * 1.4;
+      const nz = 0.1 + Math.sin(w.sudut * 2) * 0.7;
+      w.mesh.rotation.y = Math.atan2(-(nz - w.mesh.position.z), nx - w.mesh.position.x);
+      w.mesh.position.set(nx, 0.08, nz);
+      langkah(w.mesh, t * 9, 1);
     } else {
+      w.mesh.position.y = 0.08;
       const dx = w.targetX - w.mesh.position.x;
       const dz = w.targetZ - w.mesh.position.z;
       const jarak = Math.hypot(dx, dz);
@@ -410,4 +432,5 @@ export function updateKota(dt, t) {
   });
 
   bola.position.y = adaMainBola ? 0.24 + Math.abs(Math.sin(t * 4)) * 0.22 : 0.24;
+  jungkat.rotation.z = Math.sin(t * 2.2) * 0.18;
 }

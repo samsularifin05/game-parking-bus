@@ -15,14 +15,21 @@ const winGeo = new THREE.BoxGeometry(0.04, 0.2, 0.28);
 const headlightGeo = new THREE.SphereGeometry(0.06, 8, 8);
 const roofGeo = new THREE.PlaneGeometry(0.56, 0.66);
 
-const busTex = new Map(COLORS.map(c => [c.name, asetTex(`bus-${c.name}-sedang`)]));
+const ASET_ASLI = new Set(['merah', 'biru', 'kuning', 'hijau', 'ungu', 'pink', 'krem']);
+const busTex = new Map(COLORS.map(c => [c.name, ASET_ASLI.has(c.name) ? asetTex(`bus-${c.name}-sedang`) : arrowTex]));
 export function pakaiAset(roof, col) {
+  const punyaAset = ASET_ASLI.has(col.name);
   roof.material.map = busTex.get(col.name);
   roof.material.toneMapped = false;
-  roof.material.alphaTest = 0.5;
+  roof.material.alphaTest = punyaAset ? 0.5 : 0.1;
   roof.material.needsUpdate = true;
-  roof.scale.set(1.02 / 0.56, 1.68 / 0.66, 1);
-  roof.position.y = 0.67;
+  if (punyaAset) {
+    roof.scale.set(1.02 / 0.56, 1.68 / 0.66, 1);
+    roof.position.y = 0.67;
+  } else {
+    roof.scale.set(1, 1, 1);
+    roof.position.y = 0.65;
+  }
 }
 
 export function createBus3D(col, isMystery, angle) {

@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { scene, std, add } from './scene.js';
+import { scene, std, add, sun, hemi } from './scene.js';
 import { S, updatePoin } from './state.js';
 import { pejalan } from './pejalan.js';
-import { showToast } from './ui.js';
+import { $, showToast } from './ui.js';
 import { playTone } from './audio.js';
 
 // 1. Cuaca Dinamis (Hujan Ringan)
@@ -133,8 +133,44 @@ function buatPayung(i) {
   return g;
 }
 
+let waktuGame = 8.0;
+const warnaPagi = new THREE.Color(0xfff0d0);
+const warnaSore = new THREE.Color(0xff9e5e);
+const warnaMalam = new THREE.Color(0x6488ea);
+
+const IKON_WAKTU = {
+  Pagi: `<svg viewBox="0 0 24 24" width="15" height="15" fill="#f59e0b"><path d="M12 7a5 5 0 0 0-5 5h10a5 5 0 0 0-5-5zm-9 7h18v2H3v-2zm9-11h2v3h-2V3zm-6.36 2.64l1.41 1.41-1.41 1.41-1.41-1.41 1.41-1.41zm12.72 0l1.41 1.41-1.41 1.41-1.41-1.41 1.41-1.41z"/></svg>`,
+  Siang: `<svg viewBox="0 0 24 24" width="15" height="15" fill="#eab308"><circle cx="12" cy="12" r="5"/><path d="M11 1h2v3h-2V1zm0 19h2v3h-2v-3zM1 11h3v2H1v-2zm19 0h3v2h-3v-2zM4.22 4.22l2.12 2.12-1.41 1.41-2.12-2.12 1.41-1.41zm13.44 13.44l2.12 2.12-1.41 1.41-2.12-2.12 1.41-1.41zm2.12-13.44l-2.12 2.12-1.41-1.41 2.12-2.12 1.41 1.41zM6.34 17.66l-2.12 2.12-1.41-1.41 2.12-2.12 1.41 1.41z"/></svg>`,
+  Sore: `<svg viewBox="0 0 24 24" width="15" height="15" fill="#f97316"><path d="M12 8a4 4 0 0 0-4 4h8a4 4 0 0 0-4-4zm-9 6h18v2H3v-2zm2 4h14v2H5v-2z"/></svg>`,
+  Malam: `<svg viewBox="0 0 24 24" width="15" height="15" fill="#6366f1"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+};
+
 export function updateFitur(dt) {
   if (!dt) return;
+  waktuGame = (waktuGame + dt / 60) % 24;
+  const jam = Math.floor(waktuGame);
+  const menit = Math.floor((waktuGame - jam) * 60);
+  const teksJam = `${String(jam).padStart(2, '0')}:${String(menit).padStart(2, '0')}`;
+  const elJam = $('jam-game');
+  if (elJam) {
+    const fase = jam >= 5 && jam < 11 ? 'Pagi' : jam >= 11 && jam < 15 ? 'Siang' : waktuGame >= 15 && waktuGame < 18.5 ? 'Sore' : 'Malam';
+    elJam.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px">${IKON_WAKTU[fase]}${teksJam} • ${fase}</span>`;
+  }
+  let targetColor = warnaMalam, targetSun = 0.95, targetHemi = 0.48;
+  if (waktuGame >= 5 && waktuGame < 15) {
+    targetColor = warnaPagi;
+    targetSun = 2.2;
+    targetHemi = 0.85;
+  } else if (waktuGame >= 15 && waktuGame < 18.5) {
+    const k = (waktuGame - 15) / 3.5;
+    targetColor = warnaPagi.clone().lerp(warnaSore, k);
+    targetSun = 2.2 - k * 0.7;
+    targetHemi = 0.85 - k * 0.25;
+  }
+  const halus = Math.min(1, dt * 1.5);
+  sun.color.lerp(targetColor, halus);
+  sun.intensity += (targetSun - sun.intensity) * halus;
+  hemi.intensity += (targetHemi - hemi.intensity) * halus;
   timerCuaca -= dt;
   if (timerCuaca <= 0) {
     sedangHujan = !sedangHujan;

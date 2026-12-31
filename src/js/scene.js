@@ -17,8 +17,9 @@ scene.environmentIntensity = 0.45;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 $('canvas-container').appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x8fae6a, 0.8));
-const sun = new THREE.DirectionalLight(0xfff0d0, 2.2);
+export const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x8fae6a, 0.8);
+scene.add(hemi);
+export const sun = new THREE.DirectionalLight(0xfff0d0, 2.2);
 sun.position.set(-9, 18, 8);
 sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.02;
